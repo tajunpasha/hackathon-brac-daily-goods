@@ -25,6 +25,11 @@
   body{
     font-family: 'Outfit', system-ui, sans-serif; 
     background-color: var(--bg-dark); 
+    background-image: url('assets/lotus-background.png'), linear-gradient(135deg, rgba(10,25,18,0.95) 0%, rgba(10,25,18,0.8) 100%);
+    background-repeat: no-repeat, no-repeat;
+    background-size: auto min(76vh, 540px), cover;
+    background-position: right bottom, center;
+    background-attachment: fixed, fixed;
     color: var(--text-main); 
     line-height: 1.6; 
     overflow-x: hidden;
@@ -34,16 +39,8 @@
   button{font-family:inherit;cursor:pointer;border:none;background:none}
   input, select, textarea { font-family: inherit; }
 
-  /* Background */
-  .bg-fixed {
-    position: fixed; inset: 0; z-index: -2;
-    background-image: url('https://images.unsplash.com/photo-1614729939124-03290b5609ce?q=80&w=2070&auto=format&fit=crop');
-    background-size: cover; background-position: center;
-    filter: brightness(0.4) saturate(1.2);
-  }
-  .bg-overlay {
-    position: fixed; inset: 0; z-index: -1;
-    background: linear-gradient(135deg, rgba(10,25,18,0.95) 0%, rgba(10,25,18,0.8) 100%);
+  @media(max-width: 700px) {
+    body { background-size: auto 42vh, cover; background-position: right bottom, center; }
   }
 
   /* Layout */
@@ -152,9 +149,6 @@
 </style>
 </head>
 <body>
-
-<div class="bg-fixed"></div>
-<div class="bg-overlay"></div>
 
 <div class="wrap">
   <!-- Header -->
