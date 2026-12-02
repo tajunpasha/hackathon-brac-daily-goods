@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EcoLoop AI — Tech Nature</title>
+<meta name="description" content="AI-powered waste reduction, recycling and reuse platform." />
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* New "Tech Nature" Palette */
+    --bg-dark: #0a1912; 
+    --bg-glow: #113626;
+    --primary-green: #22c55e;
+    --primary-glow: #4ade80;
+    --text-main: #ffffff;
+    --text-muted: #9ca3af;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+  }
+  
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family: 'Outfit', system-ui, sans-serif; 
+    background-color: var(--bg-dark); 
+    color: var(--text-main); 
+    line-height: 1.6; 
+    overflow-x: hidden;
+  }
+  
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  
+  /* --- BACKGROUND IMAGE & OVERLAY --- */
+  .hero-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -2;
+    /* Using a high-res stock image that resembles your Earth concept */
+    background-image: url('https://images.unsplash.com/photo-1614729939124-03290b5609ce?q=80&w=2070&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.6) saturate(1.2);
+  }
+  /* Dark green gradient overlay to match the "Tech Nature" vibe */
+  .hero-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba(10,25,18,0.95) 0%, rgba(10,25,18,0.7) 50%, rgba(17,54,38,0.8) 100%);
+  }
+
+  /* --- NAVIGATION --- */
+  header.nav {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+    padding: 24px 0;
+    transition: all 0.3s ease;
+  }
+  header.nav.scrolled {
+    padding: 16px 0;
+    background: rgba(10, 25, 18, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: #fff; letter-spacing: 0.5px; }
+  .logo .mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-green); display: grid; place-items: center; color: #000; box-shadow: 0 0 15px var(--primary-glow); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-size: 14px; font-weight: 400; color: var(--text-muted); transition: 0.2s; }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta { display: flex; gap: 16px; align-items: center; }
+  
+  /* --- BUTTONS --- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 28px; border-radius: 999px; font-weight: 600; font-size: 15px;
+    transition: all 0.3s ease; letter-spacing: 0.3px;
+  }
+  .btn-outline {
+    background: transparent; color: #fff; border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+  }
+  .btn-outline:hover { background: var(--glass-bg); border-color: #fff; }
+  .btn-primary {
+    background: var(--primary-glow); color: #000;
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);
+  }
+  .btn-primary:hover {
+    background: #fff; box-shadow: 0 0 30px rgba(74, 222, 128, 0.6); transform: translateY(-2px);
+  }
+  .btn-sm { padding: 10px 20px; font-size: 14px; }
+
+  /* --- HERO SECTION --- */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding-top: 80px;
+    position: relative;
+  }
+  .hero-content { max-width: 650px; }
+  .hero h1 {
+    font-size: clamp(48px, 6vw, 80px); font-weight: 600; line-height: 1.05;
+    margin-bottom: 24px; letter-spacing: -1px;
+  }
+  .hero h1 .highlight { color: var(--primary-glow); font-weight: 700; }
+  .hero p.sub {
+    font-size: 18px; color: var(--text-muted); margin-bottom: 40px; max-width: 500px; font-weight: 300;
+  }
+  .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+  
+  /* --- GLASS FLOATING CARDS (Like Image 1) --- */
+  .floating-card {
+    position: absolute;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: float 6s ease-in-out infinite;
+  }
+  .floating-card .icon-wrap {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(74, 222, 128, 0.15); color: var(--primary-glow);
+    display: grid; place-items: center;
+  }
+  .floating-card h4 { font-size: 14px; font-weight: 600; color: #fff; }
+  .floating-card p { font-size: 12px; color: var(--text-muted); margin: 0; }
+  
+  /* Positioning the floating cards */
+  .card-1 { top: 20%; right: 10%; animation-delay: 0s; }
+  .card-2 { bottom: 20%; right: 20%; animation-delay: 2s; }
+  .card-3 { top: 50%; right: 5%; animation-delay: 4s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  /* --- BOTTOM TAGS (Like Image 1) --- */
+  .hero-bottom-tags {
+    position: absolute; bottom: 40px; left: 0; width: 100%;
+  }
+  .tags-wrapper {
+    display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .tag-pill {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    padding: 10px 20px; border-radius: 999px;
+    font-size: 13px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tag-pill.active {
+    color: #fff; border-color: var(--primary-glow);
+    background: rgba(74, 222, 128, 0.1);
+  }
+  .tag-pill .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--primary-glow);
+    box-shadow: 0 0 10px var(--primary-glow);
+  }
+
+  /* --- AI SCAN PREVIEW (For the floating card) --- */
+  .scan-preview {
+    width: 180px; height: 100px;
+    border-radius: 10px; overflow: hidden; position: relative;
+    border: 1px solid var(--glass-border);
+  }
+  .scan-preview img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
+  .scan-preview .scan-line {
+    position: absolute; left: 0; right: 0; height: 2px; background: var(--primary-glow);
+    box-shadow: 0 0 15px var(--primary-glow); animation: scan 2s ease-in-out infinite;
+  }
+  @keyframes scan {
+    0%, 100% { top: 10%; }
+    50% { top: 90%; }
+  }
+
+  /* Mobile adjustments */
+  @media(max-width: 900px) {
+    .nav-links, .nav-cta .btn-outline { display: none; }
+    .hero { align-items: flex-start; padding-top: 140px; }
+    .floating-card { display: none; } /* Hide complex floating cards on mobile for cleaner look */
+    .hero-bottom-tags { position: relative; bottom: 0; margin-top: 60px; }
+    .hero-content { text-align: center; }
+    .hero p.sub { margin: 0 auto 30px auto; }
+    .hero-cta { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- BACKGROUND (Image 2 Earth + Dark Tech Overlay) -->
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+
+  <!-- NAVIGATION -->
+  <header class="nav" id="navbar">
+    <div class="wrap nav-inner">
+      <a href="#" class="logo">
+        <div class="mark">
+          <i data-lucide="leaf" size="18"></i>
+        </div>
+        EcoLoop AI
+      </a>
+      
+      <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#">How it Works</a>
+        <a href="#">AI Detection</a>
+        <a href="#">Marketplace</a>
+        <a href="#">Locator</a>
+      </div>
+
+      <div class="nav-cta">
+        <a href="#" class="btn btn-outline btn-sm">Login</a>
+        <a href="#" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-content">
+        <h1>Don't Waste It.<br><span class="highlight">Reimagine It.</span></h1>
+        <p class="sub">
+          From smart AI waste detection to community-driven reuse, we are building the infrastructure for the circular economy. Join us in transforming waste into reusable resources.
+        </p>
+        <div class="hero-cta">
+          <a href="#" class="btn btn-outline">Explore Platform <i data-lucide="arrow-right" size="18"></i></a>
+          <a href="#" class="btn btn-primary">Start Recycling</a>
+        </div>
+      </div>
+
+      <!-- FLOATING GLASS CARDS (Inspired by Image 1) -->
+      
+      <!-- Card 1: AI Scan -->
+      <div class="floating-card card-1" style="padding: 20px; flex-direction: column; align-items: flex-start;">
+        <div class="scan-preview">
+          <img src="https://images.unsplash.com/photo-1605600659908-0ef719419d41?q=80&w=600&auto=format&fit=crop" alt="Waste scan">
+          <div class="scan-line"></div>
+        </div>
+        <div style="margin-top: 12px; display: flex; align-items: center; gap: 8px; width: 100%;">
+          <div class="icon-wrap" style="width: 32px; height: 32px;"><i data-lucide="scan" size="16"></i></div>
+          <div>
+            <h4 style="font-size: 13px;">AI Detected</h4>
+            <p style="font-size: 11px;">Plastic (PET 1)</p>
+          </div>
+          <i data-lucide="check-circle" size="16" style="color: var(--primary-glow); margin-left: auto;"></i>
+        </div>
+      </div>
+
+      <!-- Card 2: Impact -->
+      <div class="floating-card card-2">
+        <div class="icon-wrap"><i data-lucide="globe" size="20"></i></div>
+        <div>
+          <h4>CO2 Saved</h4>
+          <p>2,450 kg this month</p>
+        </div>
+      </div>
+
+      <!-- Card 3: Reward -->
+      <div class="floating-card card-3">
+        <div class="icon-wrap"><i data-lucide="award" size="20"></i></div>
+        <div>
+          <h4>Eco Points</h4>
+          <p>+150 points earned</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM TAGS (Inspired by Image 1) -->
+    <div class="wrap hero-bottom-tags">
+      <div class="tags-wrapper">
+        <div class="tag-pill active">
+          <div class="dot"></div> Circular Economy
+        </div>
+        <div class="tag-pill">Pioneering green tech</div>
+        <div class="tag-pill">Smart Waste Tracking</div>
+        <div class="tag-pill">Community Rewards</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCRIPT TO HANDLE NAV BAR SCROLL & ICONS -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+</body>
+</html>

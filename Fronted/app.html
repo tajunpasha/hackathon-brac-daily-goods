@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EcoLoop AI — Dashboard & Platform</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-dark: #0a1912; 
+    --bg-panel: rgba(17, 54, 38, 0.4);
+    --primary-green: #22c55e;
+    --primary-glow: #4ade80;
+    --text-main: #ffffff;
+    --text-muted: #9ca3af;
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-hover: rgba(255, 255, 255, 0.08);
+    --danger: #ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family: 'Outfit', system-ui, sans-serif; 
+    background-color: var(--bg-dark); 
+    color: var(--text-main); 
+    line-height: 1.6; 
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  input, select, textarea { font-family: inherit; }
+
+  /* Background */
+  .bg-fixed {
+    position: fixed; inset: 0; z-index: -2;
+    background-image: url('https://images.unsplash.com/photo-1614729939124-03290b5609ce?q=80&w=2070&auto=format&fit=crop');
+    background-size: cover; background-position: center;
+    filter: brightness(0.4) saturate(1.2);
+  }
+  .bg-overlay {
+    position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(135deg, rgba(10,25,18,0.95) 0%, rgba(10,25,18,0.8) 100%);
+  }
+
+  /* Layout */
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .app-header { padding: 20px 0; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; cursor: pointer; }
+  .logo .mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-green); display: grid; place-items: center; color: #000; box-shadow: 0 0 15px var(--primary-glow); }
+  .user-badge { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-green), var(--primary-glow)); display: grid; place-items: center; color: #000; font-weight: 700; }
+
+  /* Navigation */
+  .sub-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 16px; margin-bottom: 24px; scrollbar-width: none; }
+  .sub-nav::-webkit-scrollbar { display: none; }
+  .nav-btn { padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--text-muted); border: 1px solid transparent; transition: 0.2s; white-space: nowrap; }
+  .nav-btn:hover { color: #fff; background: var(--glass-bg); }
+  .nav-btn.active { color: var(--primary-glow); background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.3); }
+
+  /* Pages */
+  .page { display: none; animation: fadeIn 0.4s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* Glass Components */
+  .glass-panel { background: var(--glass-bg); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 24px; }
+  .glass-card { background: var(--glass-bg); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px; transition: 0.2s; }
+  .glass-card:hover { border-color: rgba(255,255,255,0.2); }
+
+  /* Typography */
+  h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+  h2 { font-size: 22px; font-weight: 600; margin-bottom: 16px; }
+  h3 { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+  .subtitle { color: var(--text-muted); font-size: 15px; margin-bottom: 24px; }
+
+  /* Forms */
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+  .form-control { width: 100%; padding: 12px 16px; border-radius: 12px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: #fff; font-size: 15px; transition: 0.2s; }
+  .form-control:focus { outline: none; border-color: var(--primary-glow); box-shadow: 0 0 0 3px rgba(74,222,128,0.1); }
+  .form-control::placeholder { color: #6b7280; }
+  select.form-control { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 1em; }
+  .form-control:invalid { border-color: var(--danger); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: 999px; font-weight: 600; font-size: 15px; transition: 0.2s; }
+  .btn-primary { background: var(--primary-glow); color: #000; box-shadow: 0 0 20px rgba(74, 222, 128, 0.3); }
+  .btn-primary:hover { background: #fff; }
+  .btn-outline { background: transparent; color: #fff; border: 1px solid var(--glass-border); }
+  .btn-outline:hover { background: var(--glass-bg); border-color: #fff; }
+  .btn-block { width: 100%; }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+
+  /* Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  @media(max-width: 900px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  /* AI Detector */
+  .upload-zone { border: 2px dashed var(--glass-border); border-radius: 16px; padding: 40px 20px; text-align: center; transition: 0.2s; cursor: pointer; position: relative; overflow: hidden; }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--primary-glow); background: rgba(74,222,128,0.05); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .preview-img { width: 100%; max-height: 300px; object-fit: contain; border-radius: 12px; display: none; margin-top: 16px; }
+  .ai-result { display: none; margin-top: 20px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+  .badge-success { background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.3); }
+  .badge-info { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+  .loading-overlay { position: absolute; inset: 0; background: rgba(10,25,18,0.8); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 10; }
+  .spinner { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--primary-glow); border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Charts */
+  .chart-container { position: relative; height: 250px; width: 100%; }
+
+  /* Dashboard KPIs */
+  .kpi-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(74,222,128,0.1); color: var(--primary-glow); display: grid; place-items: center; margin-bottom: 12px; }
+  .kpi-value { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+  .kpi-label { font-size: 13px; color: var(--text-muted); }
+
+  /* Table */
+  .table-responsive { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; padding: 12px; color: var(--text-muted); font-weight: 500; border-bottom: 1px solid var(--glass-border); }
+  td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Marketplace */
+  .market-item-img { height: 160px; border-radius: 12px; background-size: cover; background-position: center; margin-bottom: 12px; position: relative; }
+  .market-price { font-weight: 700; color: var(--primary-glow); font-size: 18px; }
+  
+  /* Map */
+  .map-mock { height: 400px; border-radius: 16px; background: #1a2e22 url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1000&auto=format&fit=crop') center/cover; position: relative; overflow: hidden; border: 1px solid var(--glass-border); }
+  .map-overlay { position: absolute; inset: 0; background: rgba(10,25,18,0.7); display: grid; place-items: center; }
+  .map-pin { position: absolute; width: 32px; height: 32px; background: var(--primary-green); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 0 15px var(--primary-glow); display: grid; place-items: center; }
+  .map-pin i { transform: rotate(45deg); color: #000; }
+
+  /* Toast */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+  .toast { background: var(--bg-panel); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); padding: 14px 20px; border-radius: 12px; display: flex; align-items: center; gap: 10px; animation: slideIn 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Utility */
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+  .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
+  .text-muted { color: var(--text-muted); }
+  .text-sm { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="bg-fixed"></div>
+<div class="bg-overlay"></div>
+
+<div class="wrap">
+  <!-- Header -->
+  <header class="app-header">
+    <a href="index.html" class="logo">
+      <div class="mark"><i data-lucide="leaf" size="18"></i></div>
+      EcoLoop AI
+    </a>
+    <div class="user-badge">
+      <div class="text-sm text-muted" style="text-align: right; line-height: 1.2;">
+        <div style="color:#fff; font-weight:600;">Demo User</div>
+        <div>Individual Account</div>
+      </div>
+      <div class="avatar">DU</div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="sub-nav">
+    <button class="nav-btn active" onclick="navigate('dashboard', this)">Dashboard</button>
+    <button class="nav-btn" onclick="navigate('ai-detect', this)">AI Waste Detection</button>
+    <button class="nav-btn" onclick="navigate('marketplace', this)">Marketplace</button>
+    <button class="nav-btn" onclick="navigate('locator', this)">Center Locator</button>
+    <button class="nav-btn" onclick="navigate('rewards', this)">Rewards</button>
+    <button class="nav-btn" onclick="navigate('business', this)">Business Portal</button>
+    <button class="nav-btn" onclick="navigate('auth', this)">Auth / Profile</button>
+  </nav>
+
+  <!-- ==================== PAGE: DASHBOARD ==================== -->
+  <div id="dashboard" class="page active">
+    <div class="flex-between mb-4">
+      <div>
+        <h1>Welcome back, Demo User</h1>
+        <p class="subtitle">Here is your environmental impact overview.</p>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="navigate('ai-detect')"><i data-lucide="plus" size="16"></i> Log Waste</button>
+    </div>
+
+    <div class="grid-4 mb-4">
+      <div class="glass-card">
+        <div class="kpi-icon"><i data-lucide="trash-2" size="20"></i></div>
+        <div class="kpi-value" id="kpi-waste">0.0 kg</div>
+        <div class="kpi-label">Total Waste Submitted</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-icon"><i data-lucide="recycle" size="20"></i></div>
+        <div class="kpi-value" id="kpi-recycled">0.0 kg</div>
+        <div class="kpi-label">Recycled Materials</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-icon"><i data-lucide="leaf" size="20"></i></div>
+        <div class="kpi-value" id="kpi-co2">0.0 kg</div>
+        <div class="kpi-label">CO₂ Emissions Saved</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-icon"><i data-lucide="award" size="20"></i></div>
+        <div class="kpi-value" id="kpi-points">0</div>
+        <div class="kpi-label">Eco Reward Points</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mb-4">
+      <div class="glass-panel">
+        <h3>Waste Breakdown (Monthly)</h3>
+        <div class="chart-container">
+          <canvas id="wasteChart"></canvas>
+        </div>
+      </div>
+      <div class="glass-panel">
+        <h3>Recent Activity</h3>
+        <div class="mt-4">
+          <div class="flex-between mb-3" style="padding-bottom:12px; border-bottom:1px solid var(--glass-border);">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div class="kpi-icon" style="width:32px; height:32px; margin:0;"><i data-lucide="scan" size="16"></i></div>
+              <div><div style="font-weight:600; font-size:14px;">Plastic Bottles</div><div class="text-sm text-muted">AI Detection</div></div>
+            </div>
+            <div class="badge badge-success">+50 pts</div>
+          </div>
+          <div class="flex-between mb-3" style="padding-bottom:12px; border-bottom:1px solid var(--glass-border);">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div class="kpi-icon" style="width:32px; height:32px; margin:0;"><i data-lucide="recycle" size="16"></i></div>
+              <div><div style="font-weight:600; font-size:14px;">Cardboard Box</div><div class="text-sm text-muted">Recycled</div></div>
+            </div>
+            <div class="badge badge-success">+30 pts</div>
+          </div>
+          <div class="flex-between">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div class="kpi-icon" style="width:32px; height:32px; margin:0;"><i data-lucide="shopping-bag" size="16"></i></div>
+              <div><div style="font-weight:600; font-size:14px;">Glass Jars Reused</div><div class="text-sm text-muted">Marketplace</div></div>
+            </div>
+            <div class="badge badge-success">+20 pts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-panel">
+      <h3>Recycling History</h3>
+      <div class="table-responsive mt-3">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Material</th><th>Category</th><th>Status</th><th>Impact</th></tr>
+          </thead>
+          <tbody id="history-table-body">
+            <!-- History injected by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE: AI DETECT ==================== -->
+  <div id="ai-detect" class="page">
+    <h1>AI Waste Detection</h1>
+    <p class="subtitle">Upload an image to identify waste categories and get recycling recommendations.</p>
+
+    <div class="grid-2">
+      <!-- Upload Side -->
+      <div class="glass-panel">
+        <div class="upload-zone" id="drop-zone">
+          <input type="file" id="file-input" accept="image/*">
+          <div class="kpi-icon" style="margin: 0 auto 16px;"><i data-lucide="upload-cloud" size="24"></i></div>
+          <h3>Click or drag image here</h3>
+          <p class="text-muted text-sm">Supports JPG, PNG, WEBP</p>
+          <div class="loading-overlay" id="upload-loading">
+            <div class="spinner"></div>
+            <div class="text-sm">Analyzing image with AI...</div>
+          </div>
+        </div>
+        <img id="image-preview" class="preview-img" alt="Preview">
+      </div>
+
+      <!-- Results Side -->
+      <div class="glass-panel" id="ai-results" style="display: none;">
+        <div class="flex-between mb-4">
+          <h2 style="margin: 0;">Detection Result</h2>
+          <span class="badge badge-warn" style="font-size:10px;">DEMO MODE (Heuristic)</span>
+        </div>
+        
+        <div class="glass-card mb-4" style="background: rgba(74,222,128,0.05); border-color: rgba(74,222,128,0.2);">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div class="kpi-icon" style="margin:0; width:48px; height:48px;"><i data-lucide="scan" size="24"></i></div>
+            <div>
+              <div class="text-muted text-sm">Predicted Category</div>
+              <h2 style="margin: 0;" id="ai-category">Plastic</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <h3><i data-lucide="info" size="18" style="display:inline; vertical-align:middle; margin-right:6px; color:var(--primary-glow);"></i> Recycling Instructions</h3>
+          <ul class="text-sm text-muted mt-2" style="list-style-position: inside; padding-left: 8px;">
+            <li>Rinse the container to remove any food residue.</li>
+            <li>Check the bottom for the resin code (e.g., PET 1).</li>
+            <li>Remove caps and labels if required by your local center.</li>
+            <li>Place in the designated recycling bin.</li>
+          </ul>
+        </div>
+
+        <div class="mt-4">
+          <h3><i data-lucide="lightbulb" size="18" style="display:inline; vertical-align:middle; margin-right:6px; color:#fcd34d;"></i> Reuse Ideas</h3>
+          <ul class="text-sm text-muted mt-2" style="list-style-position: inside; padding-left: 8px;">
+            <li>Use as a self-watering planter for herbs.</li>
+            <li>Cut and use as a scoop for gardening.</li>
+            <li>Upcycle into a pencil holder.</li>
+          </ul>
+        </div>
+
+        <div class="mt-4">
+          <h3><i data-lucide="globe" size="18" style="display:inline; vertical-align:middle; margin-right:6px; color:var(--primary-glow);"></i> Environmental Impact</h3>
+          <p class="text-sm text-muted mt-2">Recycling 1 kg of this material saves approximately <strong>1.5 kg of CO₂</strong> and conserves <strong>5.7 kWh of energy</strong>.</p>
+        </div>
+
+        <button class="btn btn-primary btn-block mt-4" onclick="saveWasteLog()">Log to History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE: MARKETPLACE ==================== -->
+  <div id="marketplace" class="page">
+    <div class="flex-between mb-4">
+      <div>
+        <h1>Recycling & Reuse Marketplace</h1>
+        <p class="subtitle">Exchange reusable materials and products with your community.</p>
+      </div>
+      <button class="btn btn-primary" onclick="addMarketItem()"><i data-lucide="plus" size="16"></i> List New Item</button>
+    </div>
+
+    <div class="glass-panel mb-4" style="padding: 16px;">
+      <div class="grid-2" style="align-items: center;">
+        <div class="form-group" style="margin: 0;">
+          <input type="text" class="form-control" placeholder="Search items..." id="market-search" oninput="filterMarket()">
+        </div>
+        <div style="display: flex; gap: 8px; overflow-x: auto;">
+          <button class="nav-btn active" onclick="filterCategory('all', this)">All</button>
+          <button class="nav-btn" onclick="filterCategory('plastic', this)">Plastic</button>
+          <button class="nav-btn" onclick="filterCategory('paper', this)">Paper</button>
+          <button class="nav-btn" onclick="filterCategory('metal', this)">Metal</button>
+          <button class="nav-btn" onclick="filterCategory('glass', this)">Glass</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3" id="market-grid">
+      <!-- Items injected by JS -->
+    </div>
+  </div>
+
+  <!-- ==================== PAGE: LOCATOR ==================== -->
+  <div id="locator" class="page">
+    <h1>Recycling Center Locator</h1>
+    <p class="subtitle">Find verified recycling centers near you.</p>
+
+    <div class="grid-2">
+      <div class="glass-panel" style="padding: 16px; display: flex; flex-direction: column; height: 500px;">
+        <input type="text" class="form-control mb-3" placeholder="Search by city or ZIP..." id="location-search" oninput="filterCenters()">
+        
+        <div style="overflow-y: auto; flex: 1; padding-right: 8px;" id="center-list">
+          <!-- Centers injected by JS -->
+        </div>
+      </div>
+
+      <div class="map-mock">
+        <div class="map-overlay">
+          <div style="text-align: center; position: relative; width: 100%; height: 100%;">
+            <!-- Simulated map pins -->
+            <div class="map-pin" style="top: 30%; left: 40%;"><i data-lucide="recycle" size="14"></i></div>
+            <div class="map-pin" style="top: 60%; left: 70%;"><i data-lucide="recycle" size="14"></i></div>
+            <div class="map-pin" style="top: 20%; left: 70%;"><i data-lucide="recycle" size="14"></i></div>
+            
+            <div style="position: absolute; bottom: 20px; left: 20px; right: 20px; background: rgba(10,25,18,0.9); backdrop-filter: blur(10px); padding: 16px; border-radius: 12px; border: 1px solid var(--glass-border); text-align: left;">
+              <div class="text-sm text-muted mb-2">Selected Center</div>
+              <div style="font-weight: 600;" id="map-selected-name">Green Earth Recycling</div>
+              <div class="text-sm text-muted" id="map-selected-address">123 Eco St, Green City</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE: REWARDS ==================== -->
+  <div id="rewards" class="page">
+    <h1>Reward System</h1>
+    <p class="subtitle">Earn points for recycling and climb the leaderboard.</p>
+    
+    <div class="badge badge-warn mb-4">Note: These are demo rewards for platform testing. They are not redeemable for cash.</div>
+
+    <div class="grid-2">
+      <div class="glass-panel" style="background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(10,25,18,0.5));">
+        <h3>Your Points</h3>
+        <div style="font-size: 64px; font-weight: 800; color: var(--primary-glow); line-height: 1;" id="rewards-total-points">0</div>
+        <p class="text-muted text-sm mt-2">Eco Points Earned</p>
+        
+        <div class="mt-4">
+          <h4 class="mb-2">Badges Earned</h4>
+          <div style="display: flex; gap: 12px;">
+            <div class="kpi-icon" style="width:48px; height:48px;" title="First Recycle"><i data-lucide="award" size="24"></i></div>
+            <div class="kpi-icon" style="width:48px; height:48px;" title="10kg Club"><i data-lucide="star" size="24"></i></div>
+            <div class="kpi-icon" style="width:48px; height:48px; opacity: 0.3;" title="Locked"><i data-lucide="lock" size="24"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-panel">
+        <h3>Leaderboard (This Month)</h3>
+        <div class="mt-3">
+          <div class="flex-between mb-2" style="padding: 8px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div style="font-weight:800; color:#fcd34d; width:20px;">1</div>
+              <div class="avatar" style="width:32px; height:32px; font-size:12px;">SM</div>
+              <div><div style="font-weight:600;">Sarah M.</div><div class="text-sm text-muted">2,450 pts</div></div>
+            </div>
+          </div>
+          <div class="flex-between mb-2" style="padding: 8px; background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.2); border-radius: 8px;">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div style="font-weight:800; color:#86efac; width:20px;">2</div>
+              <div class="avatar" style="width:32px; height:32px; font-size:12px;">DU</div>
+              <div><div style="font-weight:600;">Demo User (You)</div><div class="text-sm text-muted" id="leaderboard-my-points">0 pts</div></div>
+            </div>
+          </div>
+          <div class="flex-between mb-2" style="padding: 8px;">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div style="font-weight:800; color:#9ca3af; width:20px;">3</div>
+              <div class="avatar" style="width:32px; height:32px; font-size:12px;">JD</div>
+              <div><div style="font-weight:600;">John D.</div><div class="text-sm text-muted">980 pts</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE: BUSINESS ==================== -->
+  <div id="business" class="page">
+    <h1>Business Dashboard</h1>
+    <p class="subtitle">Retail & Supermarket Waste Management.</p>
+
+    <div class="grid-3 mb-4">
+      <div class="glass-card">
+        <div class="kpi-icon"><i data-lucide="package" size="20"></i></div>
+        <div class="kpi-value">1,240 kg</div>
+        <div class="kpi-label">Total Packaging Waste</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-icon"><i data-lucide="trending-down" size="20"></i></div>
+        <div class="kpi-value">-12%</div>
+        <div class="kpi-label">Waste vs Last Month</div>
+      </div>
+      <div class="glass-card">
+        <div class="kpi-icon"><i data-lucide="dollar-sign" size="20"></i></div>
+        <div class="kpi-value">$4,500</div>
+        <div class="kpi-label">Estimated Cost Savings</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="glass-panel">
+        <h3>Waste Reduction Opportunities</h3>
+        <div class="mt-3">
+          <div class="glass-card mb-3" style="padding: 16px;">
+            <div style="display:flex; gap:12px;">
+              <div class="kpi-icon" style="margin:0; background:rgba(245,158,11,0.1); color:#fcd34d;"><i data-lucide="alert-triangle" size="16"></i></div>
+              <div>
+                <div style="font-weight:600;">Switch to compostable produce bags</div>
+                <div class="text-sm text-muted">High impact. Estimated savings: $800/mo</div>
+              </div>
+            </div>
+          </div>
+          <div class="glass-card mb-3" style="padding: 16px;">
+            <div style="display:flex; gap:12px;">
+              <div class="kpi-icon" style="margin:0; background:rgba(59,130,246,0.1); color:#93c5fd;"><i data-lucide="box" size="16"></i></div>
+              <div>
+                <div style="font-weight:600;">Optimize cardboard baling process</div>
+                <div class="text-sm text-muted">Medium impact. Estimated savings: $400/mo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="glass-panel">
+        <h3>Monthly Waste Report</h3>
+        <div class="chart-container">
+          <canvas id="bizChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAGE: AUTH ==================== -->
+  <div id="auth" class="page">
+    <div class="flex-between mb-4">
+      <h1>Account Management</h1>
+      <button class="btn btn-outline btn-sm" onclick="resetDemoData()" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.3);"><i data-lucide="refresh-ccw" size="16"></i> Reset Demo Data</button>
+    </div>
+    
+    <div class="grid-2" style="max-width: 900px; margin: 0 auto; align-items: start;">
+      
+      <!-- Login Form -->
+      <div class="glass-panel">
+        <h2>Welcome Back</h2>
+        <p class="text-muted text-sm mb-4">Log in to your EcoLoop account.</p>
+        
+        <form onsubmit="event.preventDefault(); toast('Logged in successfully!', 'success'); navigate('dashboard');">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" class="form-control" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" class="form-control" placeholder="••••••••" required>
+          </div>
+          <div class="flex-between mb-4">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+              <input type="checkbox"> Remember me
+            </label>
+            <a href="#" class="text-sm" style="color: var(--primary-glow);">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+      </div>
+
+      <!-- Register Form -->
+      <div class="glass-panel">
+        <h2>Create Account</h2>
+        <p class="text-muted text-sm mb-4">Join the circular economy today.</p>
+        
+        <form onsubmit="event.preventDefault(); toast('Account created! Welcome to EcoLoop.', 'success'); navigate('dashboard');">
+          <div class="form-group">
+            <label>Account Type</label>
+            <select class="form-control" required>
+              <option value="individual">Individual / Household</option>
+              <option value="retail">Retail Business</option>
+              <option value="center">Recycling Center</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" class="form-control" placeholder="John Doe" required>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" class="form-control" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" class="form-control" placeholder="Create a strong password" required minlength="8">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+  // ==================== INIT & STATE ====================
+  lucide.createIcons();
+
+  // Load saved data from LocalStorage or set defaults
+  let appState = JSON.parse(localStorage.getItem('ecoloop_state')) || {
+    waste: 0,
+    recycled: 0,
+    co2: 0,
+    points: 0,
+    history: []
+  };
+
+  const defaultMarketItems = [
+    { id: 1, title: 'Clean Plastic Bottles (PET)', cat: 'plastic', price: '$1.50/kg', loc: 'Green City', img: 'https://images.unsplash.com/photo-1605600659908-0ef719419d41?q=80&w=400&auto=format&fit=crop' },
+    { id: 2, title: 'Cardboard Boxes (Bulk)', cat: 'paper', price: '$0.80/kg', loc: 'EcoTown', img: 'https://images.unsplash.com/photo-1595079676339-1534801ad6cf?q=80&w=400&auto=format&fit=crop' },
+    { id: 3, title: 'Aluminum Cans', cat: 'metal', price: '$2.00/kg', loc: 'Green City', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=400&auto=format&fit=crop' },
+    { id: 4, title: 'Glass Jars (Reusable)', cat: 'glass', price: 'Free', loc: 'EcoTown', img: 'https://images.unsplash.com/photo-1574739843113-8d6a01f1e4c6?q=80&w=400&auto=format&fit=crop' },
+    { id: 5, title: 'Mixed Plastic Containers', cat: 'plastic', price: '$1.00/kg', loc: 'RecycleVille', img: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?q=80&w=400&auto=format&fit=crop' },
+    { id: 6, title: 'Scrap Metal Pieces', cat: 'metal', price: '$1.80/kg', loc: 'Green City', img: 'https://images.unsplash.com/photo-1563520113517-a2d3332b7341?q=80&w=400&auto=format&fit=crop' }
+  ];
+
+  let marketItems = JSON.parse(localStorage.getItem('ecoloop_market')) || [...defaultMarketItems];
+
+  // Save state helper
+  function saveState() {
+    localStorage.setItem('ecoloop_state', JSON.stringify(appState));
+    updateDashboardUI();
+  }
+
+  function saveMarket() {
+    localStorage.setItem('ecoloop_market', JSON.stringify(marketItems));
+  }
+
+  // ==================== NAVIGATION ====================
+  function navigate(pageId, btnElement) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    
+    if (btnElement) {
+      document.querySelectorAll('.sub-nav .nav-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+    } else {
+      document.querySelectorAll('.sub-nav .nav-btn').forEach(b => {
+        if (b.getAttribute('onclick').includes(pageId)) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  // ==================== TOAST SYSTEM ====================
+  function toast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    const icon = type === 'success' ? 'check-circle' : 'info';
+    el.innerHTML = `<i data-lucide="${icon}" size="18" style="color:var(--primary-glow);"></i> <span>${message}</span>`;
+    container.appendChild(el);
+    lucide.createIcons();
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+  }
+
+  // ==================== DASHBOARD UI UPDATER ====================
+  function updateDashboardUI() {
+    // KPIs
+    document.getElementById('kpi-waste').innerText = appState.waste.toFixed(1) + ' kg';
+    document.getElementById('kpi-recycled').innerText = appState.recycled.toFixed(1) + ' kg';
+    document.getElementById('kpi-co2').innerText = appState.co2.toFixed(1) + ' kg';
+    document.getElementById('kpi-points').innerText = appState.points.toLocaleString();
+    
+    // Rewards Page
+    document.getElementById('rewards-total-points').innerText = appState.points.toLocaleString();
+    document.getElementById('leaderboard-my-points').innerText = appState.points.toLocaleString() + ' pts';
+
+    // History Table
+    const tbody = document.getElementById('history-table-body');
+    if (appState.history.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted" style="padding: 24px;">No history yet. Log some waste!</td></tr>`;
+    } else {
+      tbody.innerHTML = appState.history.map(h => `
+        <tr>
+          <td>${h.date}</td>
+          <td>${h.material}</td>
+          <td>${h.category}</td>
+          <td><span class="badge badge-success">${h.status}</span></td>
+          <td>-${h.impact} kg CO₂</td>
+        </tr>
+      `).join('');
+    }
+  }
+
+  // ==================== AI DETECT LOGIC ====================
+  const dropZone = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const imagePreview = document.getElementById('image-preview');
+  const aiResults = document.getElementById('ai-results');
+  const uploadLoading = document.getElementById('upload-loading');
+  const aiCategory = document.getElementById('ai-category');
+
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag'); });
+  dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('drag'); });
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault(); dropZone.classList.remove('drag');
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file) {
+    if (!file.type.startsWith('image/')) return toast('Please upload an image file.', 'error');
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      imagePreview.src = e.target.result;
+      imagePreview.style.display = 'block';
+      aiResults.style.display = 'none';
+      
+      uploadLoading.style.display = 'flex';
+      dropZone.style.display = 'none';
+      
+      setTimeout(() => {
+        uploadLoading.style.display = 'none';
+        
+        // Heuristic logic for demo purposes
+        const categories = ['Plastic', 'Paper', 'Metal', 'Glass', 'Electronic Waste', 'Organic Waste'];
+        const selected = categories[Math.floor(Math.random() * categories.length)];
+        aiCategory.innerText = selected;
+        
+        aiResults.style.display = 'block';
+        toast('Analysis complete (Demo Mode)', 'success');
+      }, 2000);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveWasteLog() {
+    const category = aiCategory.innerText;
+    const weight = 0.5; // Simulate 0.5kg
+    const co2Saved = 1.5; // Simulate 1.5kg CO2 saved
+    const pointsEarned = 50;
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+    // Update State
+    appState.waste += weight;
+    appState.recycled += weight;
+    appState.co2 += co2Saved;
+    appState.points += pointsEarned;
+    
+    // Add to history
+    appState.history.unshift({
+      date: dateStr,
+      material: category + ' Item',
+      category: category,
+      status: 'Recycled',
+      impact: co2Saved
+    });
+
+    saveState();
+    
+    // Reset UI
+    document.getElementById('image-preview').style.display = 'none';
+    document.getElementById('drop-zone').style.display = 'block';
+    document.getElementById('ai-results').style.display = 'none';
+    
+    toast(`Logged ${category}! +50 Points!`, 'success');
+    navigate('dashboard');
+  }
+
+  // ==================== MARKETPLACE LOGIC ====================
+  function renderMarket(items) {
+    const grid = document.getElementById('market-grid');
+    if (items.length === 0) {
+      grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px;" class="text-muted">No items found.</div>`;
+      return;
+    }
+    grid.innerHTML = items.map(item => `
+      <div class="glass-card">
+        <div class="market-item-img" style="background-image: url('${item.img}')">
+          <span class="badge badge-success" style="position:absolute; top:8px; right:8px; text-transform:uppercase;">${item.cat}</span>
+        </div>
+        <h3 style="font-size:16px; margin-bottom:4px;">${item.title}</h3>
+        <p class="text-sm text-muted mb-3"><i data-lucide="map-pin" size="12" style="display:inline; vertical-align:middle;"></i> ${item.loc}</p>
+        <div class="flex-between mt-2" style="padding-top:12px; border-top:1px solid var(--glass-border);">
+          <div class="market-price">${item.price}</div>
+          <button class="btn btn-outline btn-sm" onclick="toast('Contact request sent to seller!', 'success')">Contact</button>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  function filterCategory(cat, btn) {
+    document.querySelectorAll('#marketplace .nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    
+    const searchVal = document.getElementById('market-search').value.toLowerCase();
+    const filtered = marketItems.filter(item => 
+      (cat === 'all' || item.cat === cat) && 
+      item.title.toLowerCase().includes(searchVal)
+    );
+    renderMarket(filtered);
+  }
+
+  function filterMarket() {
+    const activeBtn = document.querySelector('#marketplace .nav-btn.active');
+    const cat = activeBtn ? activeBtn.innerText.toLowerCase() : 'all';
+    const searchVal = document.getElementById('market-search').value.toLowerCase();
+    
+    const filtered = marketItems.filter(item => 
+      (cat === 'all' || item.cat === cat) && 
+      item.title.toLowerCase().includes(searchVal)
+    );
+    renderMarket(filtered);
+  }
+
+  function addMarketItem() {
+    const title = prompt("Enter item name (e.g., Clean Glass Jars):");
+    if(!title) return;
+    const price = prompt("Enter price (e.g., Free, $1.50/kg):") || "Free";
+    
+    const newItem = {
+      id: Date.now(),
+      title: title,
+      cat: 'plastic', // Default for quick demo
+      price: price,
+      loc: 'My Location',
+      img: 'https://images.unsplash.com/photo-1605600659908-0ef719419d41?q=80&w=400&auto=format&fit=crop'
+    };
+    
+    marketItems.unshift(newItem);
+    saveMarket();
+    renderMarket(marketItems);
+    toast('Item listed successfully!', 'success');
+  }
+
+  // ==================== LOCATOR LOGIC ====================
+  const centers = [
+    { id: 1, name: 'Green Earth Recycling', address: '123 Eco St, Green City', mats: ['Plastic', 'Paper', 'Metal'] },
+    { id: 2, name: 'EcoCycle Center', address: '456 Reuse Ave, EcoTown', mats: ['Glass', 'E-Waste'] },
+    { id: 3, name: 'City Waste Management', address: '789 Clean Blvd, RecycleVille', mats: ['Plastic', 'Organic Waste'] }
+  ];
+
+  function renderCenters(data) {
+    const list = document.getElementById('center-list');
+    list.innerHTML = data.map(c => `
+      <div class="glass-card mb-3" style="cursor: pointer;" onclick="selectCenter(${c.id}, '${c.name}', '${c.address}')">
+        <div style="font-weight:600; margin-bottom:4px;">${c.name}</div>
+        <div class="text-sm text-muted mb-2"><i data-lucide="map-pin" size="12" style="display:inline; vertical-align:middle;"></i> ${c.address}</div>
+        <div style="display:flex; gap:4px; flex-wrap:wrap;">
+          ${c.mats.map(m => `<span class="badge badge-success" style="font-size:10px;">${m}</span>`).join('')}
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  function filterCenters() {
+    const query = document.getElementById('location-search').value.toLowerCase();
+    const filtered = centers.filter(c => c.address.toLowerCase().includes(query) || c.name.toLowerCase().includes(query));
+    renderCenters(filtered);
+  }
+
+  function selectCenter(id, name, address) {
+    document.getElementById('map-selected-name').innerText = name;
+    document.getElementById('map-selected-address').innerText = address;
+    toast(`Selected ${name}`, 'success');
+  }
+
+  // ==================== RESET DATA ====================
+  function resetDemoData() {
+    if(confirm("Are you sure you want to reset all demo data?")) {
+      localStorage.removeItem('ecoloop_state');
+      localStorage.removeItem('ecoloop_market');
+      location.reload();
+    }
+  }
+
+  // ==================== CHARTS ====================
+  const ctx1 = document.getElementById('wasteChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: ['Plastic', 'Paper', 'Metal', 'Glass', 'Other'],
+      datasets: [{
+        data: [35, 25, 15, 15, 10],
+        backgroundColor: ['#4ade80', '#22c55e', '#16a34a', '#15803d', '#166534'],
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'right', labels: { color: '#9ca3af', font: { family: 'Outfit' } } } }
+    }
+  });
+
+  const ctx2 = document.getElementById('bizChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: ['May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+      datasets: [{
+        label: 'Waste (kg)',
+        data: [1500, 1400, 1300, 1350, 1250, 1240],
+        backgroundColor: 'rgba(74, 222, 128, 0.5)',
+        borderColor: '#4ade80',
+        borderWidth: 1,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af' } },
+        x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // ==================== STARTUP ====================
+  renderMarket(marketItems);
+  renderCenters(centers);
+  updateDashboardUI();
+
+</script>
+</body>
+</html>
