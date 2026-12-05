@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EcoLoop AI — Tech Nature</title>
+<meta name="description" content="AI-powered waste reduction, recycling and reuse platform." />
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-dark: #0a1912; 
+    --bg-glow: #113626;
+    --primary-green: #22c55e;
+    --primary-glow: #4ade80;
+    --text-main: #ffffff;
+    --text-muted: #9ca3af;
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+  }
+  
+  *{box-sizing:border-box;margin:0;padding:0}
+  
+  body{
+    font-family: 'Outfit', system-ui, sans-serif; 
+    color: var(--text-main); 
+    line-height: 1.6; 
+    overflow-x: hidden;
+    background-color: var(--bg-dark); 
+    background-image: 
+      linear-gradient(135deg, rgba(10,25,18,0.85) 0%, rgba(10,25,18,0.6) 50%, rgba(17,54,38,0.7) 100%),
+      url('image1.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed; 
+    background-repeat: no-repeat;
+  }
+  
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  
+  /* Navigation */
+  header.nav {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+    padding: 24px 0;
+    transition: all 0.3s ease;
+  }
+  header.nav.scrolled {
+    padding: 16px 0;
+    background: rgba(10, 25, 18, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; color: #fff; letter-spacing: 0.5px; }
+  .logo .mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-green); display: grid; place-items: center; color: #000; box-shadow: 0 0 15px var(--primary-glow); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-size: 14px; font-weight: 400; color: var(--text-muted); transition: 0.2s; }
+  .nav-links a:hover { color: #fff; }
+  .nav-cta { display: flex; gap: 16px; align-items: center; }
+  
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 28px; border-radius: 999px; font-weight: 600; font-size: 15px;
+    transition: all 0.3s ease; letter-spacing: 0.3px;
+  }
+  .btn-outline {
+    background: transparent; color: #fff; border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+  }
+  .btn-outline:hover { background: var(--glass-bg); border-color: #fff; }
+  .btn-primary {
+    background: var(--primary-glow); color: #000;
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);
+  }
+  .btn-primary:hover {
+    background: #fff; box-shadow: 0 0 30px rgba(74, 222, 128, 0.6); transform: translateY(-2px);
+  }
+  .btn-sm { padding: 10px 20px; font-size: 14px; }
+
+  /* Hero Section */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding-top: 80px;
+    position: relative;
+  }
+  .hero-content { max-width: 650px; }
+  .hero h1 {
+    font-size: clamp(48px, 6vw, 80px); font-weight: 600; line-height: 1.05;
+    margin-bottom: 24px; letter-spacing: -1px;
+  }
+  .hero h1 .highlight { color: var(--primary-glow); font-weight: 700; }
+  .hero p.sub {
+    font-size: 18px; color: var(--text-muted); margin-bottom: 40px; max-width: 500px; font-weight: 300;
+  }
+  .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+  
+  /* Floating Cards */
+  .floating-card {
+    position: absolute;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    animation: float 6s ease-in-out infinite;
+  }
+  .floating-card .icon-wrap {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(74, 222, 128, 0.15); color: var(--primary-glow);
+    display: grid; place-items: center;
+  }
+  .floating-card h4 { font-size: 14px; font-weight: 600; color: #fff; }
+  .floating-card p { font-size: 12px; color: var(--text-muted); margin: 0; }
+  
+  .card-1 { top: 20%; right: 10%; animation-delay: 0s; }
+  .card-2 { bottom: 20%; right: 20%; animation-delay: 2s; }
+  .card-3 { top: 50%; right: 5%; animation-delay: 4s; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  /* Bottom Tags */
+  .hero-bottom-tags {
+    position: absolute; bottom: 40px; left: 0; width: 100%;
+  }
+  .tags-wrapper {
+    display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .tag-pill {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    padding: 10px 20px; border-radius: 999px;
+    font-size: 13px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 8px;
+    transition: all 0.3s ease;
+  }
+  .tag-pill:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .tag-pill.active {
+    color: #fff; border-color: var(--primary-glow);
+    background: rgba(74, 222, 128, 0.1);
+  }
+  .tag-pill .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--primary-glow);
+    box-shadow: 0 0 10px var(--primary-glow);
+  }
+
+  /* AI Scan Preview */
+  .scan-preview {
+    width: 180px; height: 100px;
+    border-radius: 10px; overflow: hidden; position: relative;
+    border: 1px solid var(--glass-border);
+  }
+  .scan-preview img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
+  .scan-preview .scan-line {
+    position: absolute; left: 0; right: 0; height: 2px; background: var(--primary-glow);
+    box-shadow: 0 0 15px var(--primary-glow); animation: scan 2s ease-in-out infinite;
+  }
+  @keyframes scan {
+    0%, 100% { top: 10%; }
+    50% { top: 90%; }
+  }
+
+  /* Content Sections */
+  section.content-section {
+    padding: 100px 24px;
+    background: rgba(10, 25, 18, 0.4); 
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 10;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .section-title { text-align: center; font-size: 36px; color: #fff; margin-bottom: 16px; }
+  .section-desc { text-align: center; color: var(--text-muted); max-width: 600px; margin: 0 auto 60px auto; font-size: 16px; }
+
+  /* Detailed How It Works */
+  .step-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .step-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 40px 30px;
+    transition: 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .step-card:hover { background: rgba(255,255,255,0.05); transform: translateY(-5px); border-color: var(--primary-glow); }
+  .step-num { font-size: 64px; font-weight: 800; color: rgba(74, 222, 128, 0.1); position: absolute; top: -10px; right: 10px; line-height: 1; }
+  .step-icon { width: 60px; height: 60px; border-radius: 16px; background: rgba(74, 222, 128, 0.1); color: var(--primary-glow); display: grid; place-items: center; margin-bottom: 24px; }
+  .step-card h3 { font-size: 22px; color: #fff; margin-bottom: 12px; }
+  .step-card p { font-size: 15px; color: var(--text-muted); line-height: 1.7; }
+
+  /* Use Cases */
+  .usecase-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .usecase-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 30px;
+  }
+  .usecase-card h4 { font-size: 18px; color: var(--primary-glow); margin-bottom: 12px; }
+  .usecase-card ul { list-style: none; padding-left: 0; }
+  .usecase-card ul li { font-size: 14px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; }
+  .usecase-card ul li i { color: var(--primary-glow); margin-top: 3px; }
+
+  /* Why Choose Us */
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .feature-text h2 { font-size: 36px; color: #fff; margin-bottom: 20px; }
+  .feature-text p { font-size: 16px; color: var(--text-muted); margin-bottom: 30px; }
+  .feature-list { display: flex; flex-direction: column; gap: 20px; }
+  .feature-item { display: flex; gap: 16px; }
+  .feature-item .ic { width: 40px; height: 40px; border-radius: 10px; background: rgba(74, 222, 128, 0.1); color: var(--primary-glow); display: grid; place-items: center; flex-shrink: 0; }
+  .feature-item h4 { font-size: 16px; color: #fff; margin-bottom: 4px; }
+  .feature-item p { font-size: 14px; color: var(--text-muted); }
+
+  /* ================= NEW DETAILED DASHBOARD PREVIEW ================= */
+  .dashboard-preview {
+    background: rgba(17, 54, 38, 0.6);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    position: relative;
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .dp-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .dp-dots { display: flex; gap: 6px; }
+  .dp-dots span { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
+  .dp-dots span:nth-child(2) { background: #fcd34d; }
+  .dp-dots span:nth-child(3) { background: #4ade80; }
+  .dp-title { font-size: 13px; font-weight: 600; color: #fff; }
+  
+  /* AI Scan Widget */
+  .dp-widget {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dp-scan-img {
+    width: 60px; height: 60px; border-radius: 8px;
+    background: url('https://images.unsplash.com/photo-1605600659908-0ef719419d41?q=80&w=200&auto=format&fit=crop') center/cover;
+    position: relative; overflow: hidden;
+  }
+  .dp-scan-line {
+    position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+    background: var(--primary-glow); box-shadow: 0 0 10px var(--primary-glow);
+    animation: scan 2s infinite linear;
+  }
+  .dp-scan-text h5 { font-size: 14px; color: #fff; margin-bottom: 2px; }
+  .dp-scan-text p { font-size: 12px; color: var(--primary-glow); font-weight: 600; }
+
+  /* Map Widget */
+  .dp-map-widget {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .dp-map-img {
+    width: 60px; height: 60px; border-radius: 8px;
+    background: #1a2e22 url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=200&auto=format&fit=crop') center/cover;
+    position: relative; display: grid; place-items: center;
+  }
+  .dp-map-img::after {
+    content: ''; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--primary-glow); box-shadow: 0 0 10px var(--primary-glow);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(1.5); opacity: 0; } }
+
+  /* Analytics Widget */
+  .dp-chart-widget {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .dp-chart-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+  .dp-chart-header strong { color: var(--primary-glow); }
+  .dp-chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 40px; }
+  .dp-bar { flex: 1; background: linear-gradient(to top, rgba(74,222,128,0.2), var(--primary-glow)); border-radius: 4px 4px 0 0; }
+
+  /* Footer */
+  footer {
+    background: rgba(7, 18, 13, 0.85);
+    backdrop-filter: blur(20px);
+    padding: 80px 0 30px;
+    position: relative;
+    z-index: 10;
+    border-top: 1px solid var(--glass-border);
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 60px; }
+  .footer-col h4 { color: #fff; font-size: 18px; margin-bottom: 20px; }
+  .footer-col p { color: var(--text-muted); font-size: 14px; line-height: 1.8; margin-bottom: 20px; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 12px; }
+  .footer-col ul li a { color: var(--text-muted); font-size: 14px; transition: 0.2s; }
+  .footer-col ul li a:hover { color: var(--primary-glow); }
+  .contact-item { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 14px; margin-bottom: 16px; }
+  .contact-item i { color: var(--primary-glow); }
+  .newsletter-form { display: flex; gap: 10px; margin-top: 20px; }
+  .newsletter-form input { flex: 1; padding: 12px 16px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); color: #fff; font-size: 14px; }
+  .newsletter-form input:focus { outline: none; border-color: var(--primary-glow); }
+  .footer-bottom { text-align: center; padding-top: 30px; border-top: 1px solid rgba(255, 255, 255, 0.05); color: var(--text-muted); font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+
+  /* Mobile */
+  @media(max-width: 900px) {
+    .nav-links, .nav-cta .btn-outline { display: none; }
+    .hero { align-items: flex-start; padding-top: 140px; }
+    .floating-card { display: none; }
+    .hero-bottom-tags { position: relative; bottom: 0; margin-top: 60px; }
+    .hero-content { text-align: center; }
+    .hero p.sub { margin: 0 auto 30px auto; }
+    .hero-cta { justify-content: center; }
+    .footer-grid { grid-template-columns: 1fr; gap: 30px; }
+    .step-grid, .usecase-grid, .feature-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <header class="nav" id="navbar">
+    <div class="wrap nav-inner">
+      <a href="#" class="logo">
+        <div class="mark"><i data-lucide="leaf" size="18"></i></div>
+        EcoLoop AI
+      </a>
+      
+      <div class="nav-links">
+        <a href="#">Home</a>
+        <a href="#how-it-works">How it Works</a>
+        <a href="app.html?page=ai-detect">AI Detection</a>
+        <a href="app.html?page=marketplace">Marketplace</a>
+        <a href="app.html?page=locator">Locator</a>
+      </div>
+
+      <div class="nav-cta">
+        <a href="app.html" class="btn btn-outline btn-sm">Login</a>
+        <a href="app.html" class="btn btn-primary btn-sm">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-content">
+        <h1>Don't Waste It.<br><span class="highlight">Reimagine It.</span></h1>
+        <p class="sub">
+          From smart AI waste detection to community-driven reuse, we are building the infrastructure for the circular economy. Join us in transforming waste into reusable resources.
+        </p>
+        <div class="hero-cta">
+          <a href="app.html" class="btn btn-outline">Explore Platform <i data-lucide="arrow-right" size="18"></i></a>
+          <a href="app.html?page=ai-detect" class="btn btn-primary">Start Recycling</a>
+        </div>
+      </div>
+
+      <!-- FLOATING GLASS CARDS -->
+      <div class="floating-card card-1" style="padding: 20px; flex-direction: column; align-items: flex-start;">
+        <div class="scan-preview">
+          <img src="https://images.unsplash.com/photo-1605600659908-0ef719419d41?q=80&w=600&auto=format&fit=crop" alt="Waste scan">
+          <div class="scan-line"></div>
+        </div>
+        <div style="margin-top: 12px; display: flex; align-items: center; gap: 8px; width: 100%;">
+          <div class="icon-wrap" style="width: 32px; height: 32px;"><i data-lucide="scan" size="16"></i></div>
+          <div>
+            <h4 style="font-size: 13px;">AI Detected</h4>
+            <p style="font-size: 11px;">Plastic (PET 1)</p>
+          </div>
+          <i data-lucide="check-circle" size="16" style="color: var(--primary-glow); margin-left: auto;"></i>
+        </div>
+      </div>
+
+      <div class="floating-card card-2">
+        <div class="icon-wrap"><i data-lucide="globe" size="20"></i></div>
+        <div>
+          <h4>CO2 Saved</h4>
+          <p>2,450 kg this month</p>
+        </div>
+      </div>
+
+      <div class="floating-card card-3">
+        <div class="icon-wrap"><i data-lucide="award" size="20"></i></div>
+        <div>
+          <h4>Eco Points</h4>
+          <p>+150 points earned</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM TAGS -->
+    <div class="wrap hero-bottom-tags">
+      <div class="tags-wrapper">
+        <div class="tag-pill active" style="cursor: pointer;" onclick="document.getElementById('how-it-works').scrollIntoView({behavior: 'smooth'});">
+          <div class="dot"></div> Circular Economy
+        </div>
+        <div class="tag-pill" style="cursor: pointer;" onclick="document.getElementById('impact').scrollIntoView({behavior: 'smooth'});">
+          Pioneering green tech
+        </div>
+        <div class="tag-pill" style="cursor: pointer;" onclick="window.location.href='app.html?page=ai-detect';">
+          Smart Waste Tracking
+        </div>
+        <div class="tag-pill" style="cursor: pointer;" onclick="window.location.href='app.html?page=rewards';">
+          Community Rewards
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW DETAILED HOW IT WORKS -->
+  <section id="how-it-works" class="content-section">
+    <div class="wrap">
+      <h2 class="section-title">How EcoLoop Works</h2>
+      <p class="section-desc">A seamless loop from identification to reward, built for everyone.</p>
+      
+      <div class="step-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon"><i data-lucide="camera" size="28"></i></div>
+          <h3>Scan & Identify</h3>
+          <p>Use your phone or webcam to snap a photo of any item. Our AI model instantly identifies the material (Plastic, Paper, Metal, Glass, E-Waste, or Organic) and provides specific recycling instructions.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon"><i data-lucide="recycle" size="28"></i></div>
+          <h3>Recycle or Reuse</h3>
+          <p>Follow the provided local guidelines to recycle properly. Alternatively, list the item on the EcoLoop Marketplace to give it a second life, selling or swapping with community members nearby.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon"><i data-lucide="award" size="28"></i></div>
+          <h3>Track & Earn</h3>
+          <p>Log your waste in the Dashboard to track your environmental impact (CO2 saved). Earn Eco Points for every verified item, which can be redeemed for community rewards and badges.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- USE CASES -->
+  <section class="content-section">
+    <div class="wrap">
+      <h2 class="section-title">Built for Everyone</h2>
+      <p class="section-desc">Whether you are an individual, a business, or a recycling center, EcoLoop AI scales to your needs.</p>
+      
+      <div class="usecase-grid">
+        <div class="usecase-card">
+          <h4>Individuals & Households</h4>
+          <ul>
+            <li><i data-lucide="check" size="16"></i> Figure out what is recyclable instantly.</li>
+            <li><i data-lucide="check" size="16"></i> Sell bulky items on the Marketplace.</li>
+            <li><i data-lucide="check" size="16"></i> Track your personal CO2 savings.</li>
+          </ul>
+        </div>
+        <div class="usecase-card">
+          <h4>Retail & Supermarkets</h4>
+          <ul>
+            <li><i data-lucide="check" size="16"></i> Track packaging waste trends monthly.</li>
+            <li><i data-lucide="check" size="16"></i> Identify cost-saving reduction strategies.</li>
+            <li><i data-lucide="check" size="16"></i> Generate sustainability reports for CSR.</li>
+          </ul>
+        </div>
+        <div class="usecase-card">
+          <h4>Recycling Centers</h4>
+          <ul>
+            <li><i data-lucide="check" size="16"></i> Register as a verified drop-off point.</li>
+            <li><i data-lucide="check" size="16"></i> Receive high-quality pre-sorted materials.</li>
+            <li><i data-lucide="check" size="16"></i> Connect directly with local businesses.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEEP DIVE FEATURES (FIXED RIGHT SIDE) -->
+  <section class="content-section" style="border-bottom: none;">
+    <div class="wrap">
+      <div class="feature-grid">
+        <div class="feature-text">
+          <h2>Intelligence at every step.</h2>
+          <p>We don't just tell you what an item is. We build the habit loop that makes recycling effortless and rewarding.</p>
+          
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="ic"><i data-lucide="cpu" size="20"></i></div>
+              <div>
+                <h4>Heuristic AI Classification</h4>
+                <p>Our lightweight model detects material types instantly with minimal data usage.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="ic"><i data-lucide="map" size="20"></i></div>
+              <div>
+                <h4>Smart Center Locator</h4>
+                <p>Find the nearest center that actually accepts the specific material you have.</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="ic"><i data-lucide="trending-up" size="20"></i></div>
+              <div>
+                <h4>Impact Analytics</h4>
+                <p>Visualize your environmental contribution with real-time charts and history logs.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- NEW Beautiful Dashboard Preview -->
+        <div class="dashboard-preview">
+          <div class="dp-header">
+            <div class="dp-dots"><span></span><span></span><span></span></div>
+            <div class="dp-title">EcoLoop Dashboard</div>
+          </div>
+          
+          <!-- Widget 1: AI Detection -->
+          <div class="dp-widget">
+            <div class="dp-scan-img">
+              <div class="dp-scan-line"></div>
+            </div>
+            <div class="dp-scan-text">
+              <h5>AI Scan Complete</h5>
+              <p>Identified: Plastic Bottle</p>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Recyclable (PET 1)</div>
+            </div>
+          </div>
+
+          <!-- Widget 2: Map Locator -->
+          <div class="dp-map-widget">
+            <div class="dp-map-img"></div>
+            <div>
+              <h5 style="font-size:14px; color:#fff; margin-bottom:2px;">EcoCycle Center</h5>
+              <p style="font-size:12px; color:var(--text-muted);">1.2 km away • Accepts Plastic</p>
+            </div>
+          </div>
+
+          <!-- Widget 3: Analytics -->
+          <div class="dp-chart-widget">
+            <div class="dp-chart-header">
+              <span>Weekly Impact</span>
+              <strong>+18.4 kg CO₂</strong>
+            </div>
+            <div class="dp-chart-bars">
+              <div class="dp-bar" style="height: 30%;"></div>
+              <div class="dp-bar" style="height: 50%;"></div>
+              <div class="dp-bar" style="height: 40%;"></div>
+              <div class="dp-bar" style="height: 70%;"></div>
+              <div class="dp-bar" style="height: 60%;"></div>
+              <div class="dp-bar" style="height: 90%;"></div>
+              <div class="dp-bar" style="height: 85%;"></div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPACT STATS -->
+  <section id="impact" class="content-section">
+    <div class="wrap">
+      <h2 class="section-title">Our Environmental Impact</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; text-align: center;">
+        <div>
+          <h3 style="font-size: 48px; color: var(--primary-glow);">15k+</h3>
+          <p class="text-muted">Items Recycled</p>
+        </div>
+        <div>
+          <h3 style="font-size: 48px; color: var(--primary-glow);">42t</h3>
+          <p class="text-muted">CO2 Emissions Saved</p>
+        </div>
+        <div>
+          <h3 style="font-size: 48px; color: var(--primary-glow);">120+</h3>
+          <p class="text-muted">Partner Centers</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="#" class="logo" style="margin-bottom: 20px;">
+            <div class="mark"><i data-lucide="leaf" size="18"></i></div>
+            EcoLoop AI
+          </a>
+          <p>Building the infrastructure for the circular economy through AI and community action.</p>
+          
+          <h4 style="margin-top: 30px; margin-bottom: 10px; font-size: 15px;">Subscribe to our newsletter</h4>
+          <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Subscribed successfully!');">
+            <input type="email" placeholder="Enter your email" required>
+            <button type="submit" class="btn btn-primary" style="padding: 12px 20px;"><i data-lucide="send" size="16"></i></button>
+          </form>
+        </div>
+
+        <div class="footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="app.html?page=ai-detect">AI Detection</a></li>
+            <li><a href="app.html?page=marketplace">Marketplace</a></li>
+            <li><a href="app.html?page=locator">Center Locator</a></li>
+            <li><a href="app.html?page=rewards">Rewards</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">How It Works</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Contact Us</h4>
+          <div class="contact-item">
+            <i data-lucide="mail" size="18"></i>
+            <span>hello@ecoloop.ai</span>
+          </div>
+          <div class="contact-item">
+            <i data-lucide="phone" size="18"></i>
+            <span>+880 1234 567890</span>
+          </div>
+          <div class="contact-item">
+            <i data-lucide="map-pin" size="18"></i>
+            <span>Dhaka, Bangladesh</span>
+          </div>
+          
+          <div style="display: flex; gap: 12px; margin-top: 20px;">
+            <a href="#" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.05); display: grid; place-items: center; color: #fff; transition: 0.2s;" onmouseover="this.style.background='rgba(74,222,128,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+            </a>
+            <a href="#" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.05); display: grid; place-items: center; color: #fff; transition: 0.2s;" onmouseover="this.style.background='rgba(74,222,128,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
+            </a>
+            <a href="#" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.05); display: grid; place-items: center; color: #fff; transition: 0.2s;" onmouseover="this.style.background='rgba(74,222,128,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            </a>
+            <a href="#" style="width: 36px; height: 36px; border-radius: 8px; background: rgba(255,255,255,0.05); display: grid; place-items: center; color: #fff; transition: 0.2s;" onmouseover="this.style.background='rgba(74,222,128,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 EcoLoop AI. All rights reserved.</div>
+        <div style="display: flex; gap: 20px;">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+</body>
+</html>
